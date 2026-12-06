@@ -1,10 +1,26 @@
 import type { TranslationKey } from '../i18n';
 import { ingestErrorKey, ingestUpn } from './ingest';
 import { startScanner, type ScannerHandle } from './scanner';
-import { addPayment, getState, resetPayments, setCameraError, setNotice } from './store';
+import {
+  addPayment,
+  getState,
+  resetPayments,
+  setCameraError,
+  setCameraZoom,
+  setNotice,
+} from './store';
+import {
+  applyZoom,
+  loadZoomPreference,
+  saveZoomPreference,
+  trackZoomPlan,
+  type ZoomPlan,
+} from './zoom';
 
 let scanner: ScannerHandle | null = null;
 let scannerVideo: HTMLVideoElement | null = null;
+/** The live camera track and its 1×/2× values, while the camera can zoom. */
+let zoom: { track: MediaStreamTrack; plan: ZoomPlan } | null = null;
 let detachTimer: number | null = null;
 let lastNoticeAt = 0;
 
@@ -37,6 +53,32 @@ function stopScanner(): void {
   scanner?.stop();
   scanner = null;
   scannerVideo = null;
+  zoom = null;
+  setCameraZoom('unavailable');
+}
+
+async function setZoom(on: boolean): Promise<void> {
+  if (!zoom) return;
+  const { track, plan } = zoom;
+  try {
+    await applyZoom(track, on ? plan.zoomed : plan.base);
+    // The camera may have been stopped (bill scanned) while this was pending.
+    if (zoom?.track === track) setCameraZoom(on ? 'on' : 'off');
+  } catch {
+    // The browser listed zoom but refused it: hide the toggle rather than lie.
+    if (zoom?.track === track) {
+      zoom = null;
+      setCameraZoom('unavailable');
+    }
+  }
+}
+
+/** Once the camera is live, offer 2× if it can do it, starting at the saved choice. */
+function handleStarted(track: MediaStreamTrack): void {
+  const plan = trackZoomPlan(track);
+  if (!plan) return;
+  zoom = { track, plan };
+  void setZoom(loadZoomPreference());
 }
 
 /**
@@ -65,7 +107,14 @@ export function attachScanner(video: HTMLVideoElement | null): void {
   stopScanner();
   scannerVideo = video;
   setCameraError(null);
-  scanner = startScanner(video, handleDecode, setCameraError);
+  scanner = startScanner(video, handleDecode, setCameraError, handleStarted);
+}
+
+/** Flip between 1× and 2× and remember the choice for the next visit. */
+export function toggleZoom(): void {
+  const on = getState().cameraZoom !== 'on';
+  saveZoomPreference(on);
+  void setZoom(on);
 }
 
 /** Return to the camera for the next bill. */

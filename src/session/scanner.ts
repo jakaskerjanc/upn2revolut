@@ -1,6 +1,7 @@
 import { BrowserQRCodeReader } from '@zxing/browser';
 import type { IScannerControls } from '@zxing/browser';
 import type { CameraError } from './store';
+import { zoomRequestConstraint } from './zoom';
 
 export interface ScannerHandle {
   stop(): void;
@@ -26,18 +27,29 @@ export function startScanner(
   video: HTMLVideoElement,
   onDecode: (text: string) => void,
   onError: (error: CameraError) => void,
+  onStarted: (track: MediaStreamTrack) => void,
 ): ScannerHandle {
   const reader = new BrowserQRCodeReader();
   let controls: IScannerControls | null = null;
   let stopped = false;
 
   void reader
-    .decodeFromConstraints({ video: { facingMode: { ideal: 'environment' } } }, video, (result) => {
-      if (result) onDecode(result.getText());
-    })
+    .decodeFromConstraints(
+      { video: { facingMode: { ideal: 'environment' }, ...zoomRequestConstraint() } },
+      video,
+      (result) => {
+        if (result) onDecode(result.getText());
+      },
+    )
     .then((scannerControls) => {
       controls = scannerControls;
-      if (stopped) scannerControls.stop();
+      if (stopped) {
+        scannerControls.stop();
+        return;
+      }
+      const track =
+        video.srcObject instanceof MediaStream ? video.srcObject.getVideoTracks()[0] : undefined;
+      if (track) onStarted(track);
     })
     .catch((error: unknown) => {
       if (!stopped) onError(classifyError(error));
@@ -50,21 +62,4 @@ export function startScanner(
       controls = null;
     },
   };
-}
-
-/**
- * Decode a QR from a still image (upload, paste, or drop) instead of the live
- * camera. Returns the decoded text, or null when the image holds no QR zxing
- * can read — the desktop caller surfaces null as "no code found in that image".
- */
-export async function decodeImageFile(file: Blob): Promise<string | null> {
-  const url = URL.createObjectURL(file);
-  try {
-    const result = await new BrowserQRCodeReader().decodeFromImageUrl(url);
-    return result.getText();
-  } catch {
-    return null;
-  } finally {
-    URL.revokeObjectURL(url);
-  }
 }

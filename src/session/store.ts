@@ -10,11 +10,15 @@ export interface SentPayment {
 
 export type CameraError = 'denied' | 'not-found' | 'insecure-context' | 'unknown';
 
+/** Whether the scanner's 2× toggle shows, and which way it is set. */
+export type CameraZoom = 'unavailable' | 'off' | 'on';
+
 export interface AppState {
   lang: Lang;
   /** Newest first, capped at five. In memory only — never persisted. */
   payments: SentPayment[];
   cameraError: CameraError | null;
+  cameraZoom: CameraZoom;
   /**
    * A one-shot message for the view to toast. Held as a translation key rather
    * than text so `session/` never has to reach for a component or a dictionary.
@@ -25,7 +29,7 @@ export interface AppState {
 const MAX_PAYMENTS = 5;
 
 export function initialState(): AppState {
-  return { lang: 'sl', payments: [], cameraError: null, notice: null };
+  return { lang: 'sl', payments: [], cameraError: null, cameraZoom: 'unavailable', notice: null };
 }
 
 let state: AppState = { ...initialState(), lang: loadLanguage() };
@@ -65,6 +69,10 @@ export function resetPayments(): void {
 
 export function setCameraError(cameraError: CameraError | null): void {
   set({ cameraError });
+}
+
+export function setCameraZoom(cameraZoom: CameraZoom): void {
+  set({ cameraZoom });
 }
 
 export function setNotice(notice: TranslationKey | null): void {
