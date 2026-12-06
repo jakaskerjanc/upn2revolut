@@ -3,6 +3,8 @@ import { Badge } from '../components/ui/badge';
 import { Button } from '../components/ui/button';
 import { Card, CardContent } from '../components/ui/card';
 import { AppHeader } from '../components/AppHeader';
+import { HowItWorks } from '../components/HowItWorks';
+import { LocalOnlyNote, LocalOnlyFooter } from '../components/LocalOnly';
 import { PaymentSummary } from '../components/PaymentSummary';
 import { QrCode } from '../components/QrCode';
 import { StepStatus } from '../components/StepStatus';
@@ -109,8 +111,9 @@ function DesktopView() {
             {t('desktop.convertAnother')}
           </Button>
         </main>
-        <footer className="flex justify-center px-5 pb-[max(2rem,env(safe-area-inset-bottom))] sm:px-8">
+        <footer className="flex flex-col items-center gap-3 px-5 pb-[max(2rem,env(safe-area-inset-bottom))] sm:px-8">
           <StepStatus activeIndex={1} />
+          <LocalOnlyFooter />
         </footer>
       </div>
     );
@@ -119,7 +122,7 @@ function DesktopView() {
   return (
     <div className="bg-canvas flex min-h-dvh flex-col">
       <AppHeader />
-      <main className="mx-auto grid w-full max-w-5xl flex-1 gap-12 px-5 pb-16 sm:px-8 lg:grid-cols-2 lg:items-center">
+      <main className="mx-auto grid w-full max-w-5xl flex-1 gap-12 px-5 pb-16 sm:px-8 lg:grid-cols-2 lg:items-center content-center">
         <section className="flex flex-col items-center gap-5 text-center lg:items-start lg:text-left">
           <h1 className="font-display text-display-md lg:text-display-lg font-medium text-balance">
             {t('desktop.uploadTitle')}
@@ -153,15 +156,18 @@ function DesktopView() {
             </p>
             {error && <p className="text-body-sm text-center text-danger">{t(error)}</p>}
           </div>
+          <LocalOnlyNote className="lg:items-start" />
         </section>
         <aside className="flex flex-col items-center gap-3">
           <p className="text-body-sm text-muted">{t('desktop.orPhoneTitle')}</p>
           <QrCode value={appUrl()} size={150} label={t('desktop.qrLabel')} />
           <p className="text-body-sm max-w-sm text-center text-muted">{t('desktop.qrHint')}</p>
         </aside>
+        <HowItWorks device="desktop" className="lg:col-span-2" />
       </main>
-      <footer className="flex justify-center px-5 pb-[max(2rem,env(safe-area-inset-bottom))] sm:px-8">
+      <footer className="flex flex-col items-center gap-3 px-5 pb-[max(2rem,env(safe-area-inset-bottom))] sm:px-8">
         <StepStatus activeIndex={0} />
+        <LocalOnlyFooter />
       </footer>
     </div>
   );

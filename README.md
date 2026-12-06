@@ -28,6 +28,14 @@ reveals a smaller `revolut://` QR to scan with your phone to launch Revolut stra
 scanner. The old "continue on your phone" hand-off QR
 stays available as a second option.
 
+## Privacy
+
+Nothing leaves your device. The app has no backend: once the page has loaded it makes no
+network requests. QR decoding, EPC generation and PNG encoding all run in your browser, and
+bill images and payment details are never uploaded, stored, or sent anywhere. It is a static
+GitHub Pages site with no account, analytics, or tracking. The site says this on the scan
+screen and in the footer too.
+
 ## Design
 
 There is no server and no networking. QR generation and PNG encoding are fully client-side
@@ -53,6 +61,13 @@ without certificates. To test the phone side against a dev server on your LAN, g
 self-signed cert once with `pnpm certs` — `vite.config.ts` picks it up automatically and
 serves dev over HTTPS (the phone browser will show an untrusted-cert warning to click
 through). Re-run `pnpm certs --force` if your LAN IP changes.
+
+### Onboarding screenshots
+
+The "How it works" steps on the landing screen show a screenshot per step when one exists in
+`src/assets/screenshots/` (any of png/jpg/webp/avif/gif), matched by file name:
+`scan-phone`, `upload-desktop`, `result`, `import-revolut`. A missing file just leaves the
+step as text. Use sample or redacted bills only.
 
 ### Configuration
 
