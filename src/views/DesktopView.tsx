@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Badge } from '../components/ui/badge';
 import { Button } from '../components/ui/button';
 import { Card, CardContent } from '../components/ui/card';
@@ -7,12 +7,11 @@ import { PaymentSummary } from '../components/PaymentSummary';
 import { QrCode } from '../components/QrCode';
 import { StepStatus } from '../components/StepStatus';
 import { cn } from '../lib/cn';
-import { ingestErrorKey, ingestUpn } from '../session/ingest';
+import { BILL_FILE_ACCEPT, isBillFile } from '../session/bill-file';
 import { resolveRevolutLink } from '../session/revolut';
-import { decodeImageFile } from '../session/scanner';
-import { addPayment, currentPayment, resetPayments, useAppState } from '../session/store';
+import { currentPayment, resetPayments, useAppState } from '../session/store';
+import { useBillUpload } from '../session/useBillUpload';
 import { useT } from '../session/useT';
-import type { TranslationKey } from '../i18n';
 
 /** Strip the `?device=` override so the phone opens the page cleanly. */
 function appUrl(): string {
@@ -21,58 +20,34 @@ function appUrl(): string {
   return url.toString();
 }
 
-/** First image in a list of files, or undefined. */
-function firstImage(files: Iterable<File>): File | undefined {
-  return Array.from(files).find((file) => file.type.startsWith('image/'));
+/** First image or PDF in a list of files, or undefined. */
+function firstBillFile(files: Iterable<File>): File | undefined {
+  return Array.from(files).find(isBillFile);
 }
 
 function DesktopView() {
   const state = useAppState();
   const t = useT();
   const sent = currentPayment(state);
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<TranslationKey | null>(null);
+  const { busy, error, upload } = useBillUpload();
   const [showLaunchQr, setShowLaunchQr] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
-  const decodingRef = useRef(false);
-
-  const handleFile = useCallback(async (file: Blob) => {
-    if (decodingRef.current) return;
-    decodingRef.current = true;
-    setError(null);
-    setBusy(true);
-    try {
-      const text = await decodeImageFile(file);
-      if (text === null) {
-        setError('error.noQrInImage');
-        return;
-      }
-      const result = ingestUpn(text);
-      if (!result.ok) {
-        setError(ingestErrorKey(result.reason));
-        return;
-      }
-      addPayment(result.entry); // flips currentPayment -> result screen
-    } finally {
-      decodingRef.current = false;
-      setBusy(false);
-    }
-  }, []);
 
   // Pasting a copied UPN QR is the fastest desktop path, so listen for an image
-  // paste anywhere while the input screen is showing.
+  // (or a copied PDF file) paste anywhere while the input screen is showing.
   useEffect(() => {
     if (sent) return;
     function onPaste(event: ClipboardEvent): void {
-      const item = Array.from(event.clipboardData?.items ?? []).find((entry) =>
-        entry.type.startsWith('image/'),
-      );
-      const file = item?.getAsFile();
-      if (file) void handleFile(file);
+      const files = Array.from(event.clipboardData?.items ?? []).flatMap((item) => {
+        const file = item.kind === 'file' ? item.getAsFile() : null;
+        return file ? [file] : [];
+      });
+      const file = firstBillFile(files);
+      if (file) void upload(file);
     }
     document.addEventListener('paste', onPaste);
     return () => document.removeEventListener('paste', onPaste);
-  }, [sent, handleFile]);
+  }, [sent, upload]);
 
   if (sent) {
     const revolutLink = resolveRevolutLink(
@@ -154,19 +129,19 @@ function DesktopView() {
             onDragOver={(event) => event.preventDefault()}
             onDrop={(event) => {
               event.preventDefault();
-              const file = firstImage(event.dataTransfer.files);
-              if (file) void handleFile(file);
+              const file = firstBillFile(event.dataTransfer.files);
+              if (file) void upload(file);
             }}
             className="rounded-card border-line bg-surface flex w-[min(88vw,26rem)] flex-col items-center gap-4 border border-dashed p-8"
           >
             <input
               ref={fileInputRef}
               type="file"
-              accept="image/*"
+              accept={BILL_FILE_ACCEPT}
               className="hidden"
               onChange={(event) => {
                 const file = event.target.files?.[0];
-                if (file) void handleFile(file);
+                if (file) void upload(file);
                 event.target.value = '';
               }}
             />

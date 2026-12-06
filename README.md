@@ -8,7 +8,10 @@ an image to import into Revolut.
 
 ## How it works
 
-1. Open the site on your phone. Point the camera at the UPN QR on your bill.
+1. Open the site on your phone. Point the camera at the UPN QR on your bill — or tap
+   "Upload a photo or PDF" for an e-bill you received by email or a photo you already took.
+   If the camera can zoom, the scanner starts at 2× (the telephoto lens on phones that have
+   one), so you can hold the phone back far enough to focus; tap 2× to switch back to 1×.
 2. The app builds the EPC QR and offers a Save/Share button — the QR itself is always
    visible too, so you can long-press it and save it to your photos directly.
 3. Open Revolut and import the saved image from your gallery.
@@ -17,12 +20,13 @@ One scan, zero typing.
 
 ## On a computer
 
-On a computer you can convert without a phone camera: upload, paste, or drag in an image of
-the bill's UPN QR code. The app decodes it, builds the EPC QR, and shows it on screen — scan
+On a computer you can convert without a phone camera: upload, paste, or drag in a photo,
+screenshot, or PDF of the bill. It doesn't need to be cropped to the QR: the app searches the
+whole page (the first 20 pages of a PDF) for the UPN code, skipping any other QR codes. The app decodes it, builds the EPC QR, and shows it on screen — scan
 that with Revolut on your phone. If Revolut isn't open yet, a "Revolut not open yet?" toggle
 reveals a smaller `revolut://` QR to scan with your phone to launch Revolut straight on its
 scanner. The old "continue on your phone" hand-off QR
-stays available as a second option. (Images only — PDFs are not supported.)
+stays available as a second option.
 
 ## Design
 
