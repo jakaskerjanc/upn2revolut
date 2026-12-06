@@ -8,32 +8,37 @@ an image to import into Revolut.
 
 ## How it works
 
-1. Open the site on your phone. Point the camera at the UPN QR on your bill — or tap
-   "Upload a photo or PDF" for an e-bill you received by email or a photo you already took.
-   If the camera can zoom, the scanner starts at 2× (the telephoto lens on phones that have
-   one), so you can hold the phone back far enough to focus; tap 2× to switch back to 1×.
-2. The app builds the EPC QR and offers a Save/Share button — the QR itself is always
-   visible too, so you can long-press it and save it to your photos directly.
-3. Open Revolut and import the saved image from your gallery.
+Every screen shows one instruction and where you are in the flow. Pick the case that matches
+where your bill is:
 
-One scan, zero typing.
+| Bill is… | Devices | Flow |
+| --- | --- | --- |
+| On paper | Phone | **Scan a paper bill** → save the code → Revolut |
+| On the phone (PDF, email, screenshot) | Phone | **Choose a PDF or image** → save the code → Revolut |
+| On the computer | Computer + phone | Drop, paste or choose the file → scan the on-screen code with Revolut |
+| On paper or on the phone | Computer + phone | **Use your phone instead** shows a code that opens the app on the phone → phone flow |
 
-## On a computer
+On the phone:
 
-On a computer you can convert without a phone camera: upload, paste, or drag in a photo,
-screenshot, or PDF of the bill. It doesn't need to be cropped to the QR: the app searches the
-whole page (the first 20 pages of a PDF) for the UPN code, skipping any other QR codes. The app decodes it, builds the EPC QR, and shows it on screen — scan
-that with Revolut on your phone. If Revolut isn't open yet, a "Revolut not open yet?" toggle
-reveals a smaller `revolut://` QR to scan with your phone to launch Revolut straight on its
-scanner. The old "continue on your phone" hand-off QR
-stays available as a second option.
+1. **Bill.** Scan the UPN QR with the camera, or pick a photo, screenshot or PDF. If the
+   camera can zoom, the scanner starts at 2× (the telephoto lens on phones that have one), so
+   you can hold the phone back far enough to focus; tap 2× to switch back to 1×.
+2. **Save.** The app builds the EPC QR. *Save image* opens the share sheet or downloads it,
+   and pressing and holding the code works as well.
+3. **Pay.** *Open Revolut* launches its scanner. Tap *Upload*, then *Choose from Gallery*, and
+   pick the saved code. Screenshots of both Revolut screens are shown in the app.
+
+On a computer, upload, paste, or drag in a photo, screenshot, or PDF of the bill. It doesn't
+need to be cropped to the QR: the app searches the whole page (the first 20 pages of a PDF)
+for the UPN code and skips any other QR codes. The EPC QR then shows on screen for Revolut on
+your phone to scan. No screen shows more than one QR code.
 
 ## Privacy
 
 Nothing leaves your device. The app has no backend: once the page has loaded it makes no
 network requests. QR decoding, EPC generation and PNG encoding all run in your browser, and
 bill images and payment details are never uploaded, stored, or sent anywhere. It is a static
-GitHub Pages site with no account, analytics, or tracking. The site says this on the scan
+GitHub Pages site with no account, analytics, or tracking. The site says this on the start
 screen and in the footer too.
 
 ## Design
@@ -62,13 +67,6 @@ self-signed cert once with `pnpm certs` — `vite.config.ts` picks it up automat
 serves dev over HTTPS (the phone browser will show an untrusted-cert warning to click
 through). Re-run `pnpm certs --force` if your LAN IP changes.
 
-### Onboarding screenshots
-
-The "How it works" steps on the landing screen show a screenshot per step when one exists in
-`src/assets/screenshots/` (any of png/jpg/webp/avif/gif), matched by file name:
-`scan-phone`, `upload-desktop`, `result`, `import-revolut`. A missing file just leaves the
-step as text. Use sample or redacted bills only.
-
 ### Configuration
 
 | Variable | Default | Purpose |
@@ -76,8 +74,8 @@ step as text. Use sample or redacted bills only.
 | `VITE_REVOLUT_DEEPLINK` | `revolut://app/payments-qr-scan` | Deep link the "Open Revolut" button follows |
 
 The deep link opens Revolut straight on its QR scanner. It is undocumented, so the button
-is still best-effort: it detects whether the app actually launched and, if not, falls back
-to a link to revolut.com plus the written "open it manually and tap Scan" instruction.
+is still best-effort: it detects whether the app actually launched and, if not, replaces the
+button with a written "open it yourself and tap the scan icon" instruction.
 `?revolut=` on the phone URL overrides it per session.
 
 ## License
