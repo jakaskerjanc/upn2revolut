@@ -48,6 +48,7 @@
 }
 
 :root {
+  color-scheme: light;
   --canvas: #ffffff;
   --surface: #ffffff;
   --surface-soft: #f4f4f4;
@@ -73,20 +74,20 @@
 
 /* Dark mode is Revolut's storytelling canvas: true black with a single
    elevated step (#16181a) for cards. The white pill is the loudest action,
-   so ink/on-ink simply invert. */
-@media (prefers-color-scheme: dark) {
-  :root {
-    --canvas: #000000;
-    --surface: #16181a;
-    --surface-soft: rgba(255, 255, 255, 0.08);
-    --ink: #ffffff;
-    --ink-pressed: #c9c9cd;
-    --muted: rgba(255, 255, 255, 0.72);
-    --faint: #8d969e;
-    --line: rgba(255, 255, 255, 0.12);
-    --card-line: transparent;
-    --on-ink: #000000;
-  }
+   so ink/on-ink simply invert. `data-theme` is set before first paint by the
+   inline script in index.html (the saved choice, else the system setting). */
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --canvas: #000000;
+  --surface: #16181a;
+  --surface-soft: rgba(255, 255, 255, 0.08);
+  --ink: #ffffff;
+  --ink-pressed: #c9c9cd;
+  --muted: rgba(255, 255, 255, 0.72);
+  --faint: #8d969e;
+  --line: rgba(255, 255, 255, 0.12);
+  --card-line: transparent;
+  --on-ink: #000000;
 }
 
 /* Keep the raw :root tokens unlayered: the self-referencing theme entries below (--radius-card, --font-display) resolve only while the raw declarations outrank @layer theme. */

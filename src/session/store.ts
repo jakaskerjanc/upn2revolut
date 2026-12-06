@@ -1,6 +1,14 @@
 import { useSyncExternalStore } from 'react';
 import type { Payment } from '../core/payment';
 import { loadLanguage, saveLanguage, type Lang, type TranslationKey } from '../i18n';
+import {
+  applyTheme,
+  loadThemeChoice,
+  resolveTheme,
+  saveThemeChoice,
+  systemPrefersDark,
+  type Theme,
+} from './theme';
 
 export interface SentPayment {
   id: string;
@@ -15,6 +23,7 @@ export type CameraZoom = 'unavailable' | 'off' | 'on';
 
 export interface AppState {
   lang: Lang;
+  theme: Theme;
   /** Newest first, capped at five. In memory only — never persisted. */
   payments: SentPayment[];
   cameraError: CameraError | null;
@@ -29,10 +38,21 @@ export interface AppState {
 const MAX_PAYMENTS = 5;
 
 export function initialState(): AppState {
-  return { lang: 'sl', payments: [], cameraError: null, cameraZoom: 'unavailable', notice: null };
+  return {
+    lang: 'sl',
+    theme: 'light',
+    payments: [],
+    cameraError: null,
+    cameraZoom: 'unavailable',
+    notice: null,
+  };
 }
 
-let state: AppState = { ...initialState(), lang: loadLanguage() };
+let state: AppState = {
+  ...initialState(),
+  lang: loadLanguage(),
+  theme: resolveTheme(loadThemeChoice(), systemPrefersDark()),
+};
 const listeners = new Set<() => void>();
 
 export function getState(): AppState {
@@ -56,6 +76,19 @@ export function useAppState(): AppState {
 export function setLang(lang: Lang): void {
   saveLanguage(lang);
   set({ lang });
+}
+
+/** The user picked a theme: apply it and remember it, overriding the system from now on. */
+export function setTheme(theme: Theme): void {
+  saveThemeChoice(theme);
+  applyTheme(theme);
+  set({ theme });
+}
+
+/** The system theme changed and the user hasn't picked one: follow it without saving. */
+export function followSystemTheme(theme: Theme): void {
+  applyTheme(theme);
+  set({ theme });
 }
 
 export function addPayment(entry: SentPayment): void {

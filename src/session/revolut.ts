@@ -1,8 +1,5 @@
 export const DEFAULT_REVOLUT_LINK = 'revolut://app/payments-qr-scan';
 
-/** Shown instead of the button when the deep link demonstrably did not launch. */
-export const REVOLUT_WEB_URL = 'https://www.revolut.com/';
-
 /** How long to wait for the page to background before calling the launch failed. */
 const LAUNCH_TIMEOUT_MS = 1500;
 
