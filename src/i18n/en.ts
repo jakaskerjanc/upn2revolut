@@ -91,5 +91,8 @@ export const en: Record<keyof typeof sl, string> = {
   'error.notUpn': "That file's QR code isn't a UPN code.",
   'error.saveFailed': 'Could not save the code. Press and hold the image to save it manually.',
 
+  'theme.toDark': 'Switch to dark theme',
+  'theme.toLight': 'Switch to light theme',
+
   'lang.label': 'Language',
 };

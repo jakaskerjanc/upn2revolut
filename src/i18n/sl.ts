@@ -89,5 +89,8 @@ export const sl = {
   'error.notUpn': 'QR koda v datoteki ni UPN koda.',
   'error.saveFailed': 'Kode ni bilo mogoče shraniti. Pridržite prst na sliki in jo shranite ročno.',
 
+  'theme.toDark': 'Preklopi na temno temo',
+  'theme.toLight': 'Preklopi na svetlo temo',
+
   'lang.label': 'Jezik',
 } as const;
