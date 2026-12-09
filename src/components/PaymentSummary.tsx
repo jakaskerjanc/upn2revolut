@@ -1,3 +1,4 @@
+import { ChevronDown } from 'lucide-react';
 import { formatEuros, type Payment } from '../core/payment';
 import { useT } from '../session/useT';
 import type { TranslationKey } from '../i18n';
@@ -56,16 +57,20 @@ function PaymentSummary({ payment }: PaymentSummaryProps) {
 function PaymentLine({ payment }: PaymentSummaryProps) {
   const t = useT();
   return (
-    <details className="w-full max-w-sm text-center">
+    <details className="group w-full max-w-sm text-center">
       <summary className="text-body-md cursor-pointer list-none [&::-webkit-details-marker]:hidden">
         <span className="font-semibold">{payment.name.trim() || payment.iban}</span>
-        <span className="text-muted"> · </span>
-        <span className="tabular-nums">EUR {formatEuros(payment.amountCents)}</span>
-        <span className="text-body-sm text-muted ml-2 underline underline-offset-4">
-          {t('payment.details')}
+        {/* The separator travels with the amount so a wrap never strands it. */}
+        <span className="whitespace-nowrap">
+          <span className="text-muted"> · </span>
+          <span className="tabular-nums">EUR {formatEuros(payment.amountCents)}</span>
+        </span>
+        <span className="text-body-sm text-muted group-hover:text-ink ml-2 inline-flex items-center gap-0.5 whitespace-nowrap transition-colors">
+          <span className="underline underline-offset-4">{t('payment.details')}</span>
+          <ChevronDown aria-hidden className="size-4 transition-transform duration-200 group-open:rotate-180" />
         </span>
       </summary>
-      <div className="rounded-card border-card-line bg-surface mt-4 border p-6 text-left">
+      <div className="rounded-card border-card-line bg-surface mt-4 border p-5 text-left sm:p-6">
         <PaymentSummary payment={payment} />
       </div>
     </details>

@@ -20,7 +20,7 @@ function LanguageToggle() {
           onClick={() => setLang(code)}
           aria-pressed={lang === code}
           className={cn(
-            'text-button-sm cursor-pointer rounded-full px-3 py-1 font-semibold uppercase transition-colors',
+            'text-button-sm flex h-9 cursor-pointer items-center rounded-full px-3 font-semibold uppercase transition-colors sm:h-7',
             lang === code ? 'bg-ink text-on-ink' : 'text-muted hover:text-ink',
           )}
         >
