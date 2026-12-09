@@ -6,11 +6,11 @@ import { PaymentLine } from '../components/PaymentSummary';
 import { QrCode } from '../components/QrCode';
 import { Screen, ScreenTitle } from '../components/Screen';
 import { BILL_FILE_ACCEPT, isBillFile } from '../session/bill-file';
-import { resolveRevolutLink } from '../session/revolut';
 import { currentPayment, resetPayments, useAppState } from '../session/store';
 import { useBillUpload } from '../session/useBillUpload';
 import { useT } from '../session/useT';
 import type { TranslationKey } from '../i18n';
+import revolutQr from '../assets/revolut-qr.png';
 
 const STEPS = ['step.bill', 'step.pay'] as const satisfies readonly TranslationKey[];
 
@@ -67,7 +67,6 @@ function DesktopView() {
   }, [sent, handOff, upload]);
 
   if (sent) {
-    const revolutLink = resolveRevolutLink(import.meta.env.VITE_REVOLUT_DEEPLINK);
     return (
       <Screen steps={STEPS} activeIndex={1}>
         <ScreenTitle>{t('desktop.payTitle')}</ScreenTitle>
@@ -82,15 +81,12 @@ function DesktopView() {
               </p>
               {/* Kept small and boxed off so Revolut's scanner, pointed at the
                   big EPC code in step 2, doesn't pick this one up instead.
-                  The R mark and caption tell the two codes apart at a glance. */}
+                  The R and the caption tell the two codes apart at a glance. */}
               <figure className="flex w-36 flex-col items-center gap-2">
-                <QrCode
-                  value={revolutLink}
-                  size={120}
-                  mark="R"
-                  label={t('desktop.revolutQrLabel')}
-                  className="w-full p-2"
-                />
+                {/* Pre-rendered by scripts/generate-revolut-qr.mjs for the default deep link. */}
+                <div className="rounded-card border-card-line w-full border bg-white p-3">
+                  <img src={revolutQr} alt={t('desktop.revolutQrLabel')} className="block h-auto w-full" />
+                </div>
                 <figcaption className="text-body-sm text-muted">{t('desktop.revolutQrCaption')}</figcaption>
               </figure>
             </li>
