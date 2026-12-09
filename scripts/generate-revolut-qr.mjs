@@ -30,9 +30,9 @@ const qr = new QRCodeStyling({
   data: LINK,
   image: `data:image/svg+xml;base64,${Buffer.from(logo).toString('base64')}`,
   qrOptions: { errorCorrectionLevel: 'H' },
-  dotsOptions: { type: 'rounded', color: '#000000' },
-  cornersSquareOptions: { type: 'extra-rounded', color: '#000000' },
-  cornersDotOptions: { type: 'dot', color: '#000000' },
+  dotsOptions: { type: 'square', color: '#000000' },
+  cornersSquareOptions: { type: 'square', color: '#000000' },
+  cornersDotOptions: { type: 'square', color: '#000000' },
   backgroundOptions: { color: '#ffffff' },
   imageOptions: { hideBackgroundDots: true, imageSize: 0.3, margin: 12, saveAsBlob: true },
 });
