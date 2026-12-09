@@ -11,7 +11,7 @@ import { dataUrlToBlob, qrFileName, qrPngDataUrl } from '../core/qr-image';
 import { BILL_FILE_ACCEPT } from '../session/bill-file';
 import { attachScanner, scanAnother, toggleZoom } from '../session/phone-session';
 import { saveQrImage } from '../session/save';
-import { openRevolut, resolveRevolutLink } from '../session/revolut';
+import { openRevolut, REVOLUT_LINK } from '../session/revolut';
 import { currentPayment, setNotice, useAppState, type CameraError, type SentPayment } from '../session/store';
 import { useBillUpload, type BillUpload } from '../session/useBillUpload';
 import { useT } from '../session/useT';
@@ -196,10 +196,7 @@ function PayScreen({ onBack, onAnother }: { onBack: () => void; onAnother: () =>
 
   const onOpenRevolut = useCallback(() => {
     setRevolutFailed(false);
-    openRevolut(
-      resolveRevolutLink(window.location.search, import.meta.env.VITE_REVOLUT_DEEPLINK),
-      () => setRevolutFailed(true),
-    );
+    openRevolut(REVOLUT_LINK, () => setRevolutFailed(true));
   }, []);
 
   const guide: Array<{ text: TranslationKey; image?: string }> = [

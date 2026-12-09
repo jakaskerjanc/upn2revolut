@@ -1,29 +1,13 @@
-export const DEFAULT_REVOLUT_LINK = 'revolut://app/payments-qr-scan';
+/**
+ * Opens Revolut straight on its QR scanner. Undocumented, so openRevolut
+ * checks whether the app actually launched. The desktop launch QR
+ * (src/assets/revolut-qr.png) encodes this too: re-run `pnpm qr:revolut`
+ * after changing it.
+ */
+export const REVOLUT_LINK = 'revolut://app/payments-qr-scan';
 
 /** How long to wait for the page to background before calling the launch failed. */
 const LAUNCH_TIMEOUT_MS = 1500;
-
-const ALLOWED_SCHEME = /^(revolut:|https:)/i;
-
-/**
- * Resolve the deep link: `?revolut=` beats VITE_REVOLUT_DEEPLINK beats the
- * bare scheme. An override that is not a revolut: or https: URL is discarded,
- * so a crafted pairing link cannot turn this button into a javascript: sink.
- */
-export function resolveRevolutLink(search: string, envLink: string | undefined): string {
-  const override = new URLSearchParams(search).get('revolut')?.trim();
-  for (const candidate of [override, envLink?.trim()]) {
-    if (!candidate) continue;
-    if (!ALLOWED_SCHEME.test(candidate)) continue;
-    try {
-      new URL(candidate);
-      return candidate;
-    } catch {
-      continue;
-    }
-  }
-  return DEFAULT_REVOLUT_LINK;
-}
 
 /**
  * Follow the deep link and report whether the app actually took over.

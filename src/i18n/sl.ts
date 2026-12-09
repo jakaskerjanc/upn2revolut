@@ -19,9 +19,10 @@ export const sl = {
   'desktop.handoffTitle': 'Odprite to stran na telefonu',
   'desktop.handoffHint': 'Kamero telefona usmerite v to kodo in nadaljujte na telefonu, kjer lahko opravite vse korake.',
   'desktop.payTitle': 'Skenirajte to kodo z Revolutom',
-  'desktop.pay1': 'Na telefonu odprite Revolut.',
-  'desktop.pay2': 'Odprite skener QR kod.',
-  'desktop.pay3': 'Usmerite ga v to kodo, preverite podatke in plačajte.',
+  'desktop.pay1': 'S kamero telefona skenirajte to malo kodo, da se odpre Revolutov skener. Lahko pa Revolut odprete sami in tapnete ikono za skeniranje.',
+  'desktop.pay2': 'Usmerite ga v veliko kodo, preverite podatke in plačajte.',
+  'desktop.revolutQrLabel': 'Koda, ki odpre Revolut',
+  'desktop.revolutQrCaption': 'Odpre Revolut',
   'desktop.epcQrLabel': 'EPC QR koda za Revolut',
   'desktop.convertAnother': 'Pretvori še eno položnico',
 
