@@ -197,7 +197,7 @@ function PayScreen({ onBack, onAnother }: { onBack: () => void; onAnother: () =>
   const onOpenRevolut = useCallback(() => {
     setRevolutFailed(false);
     openRevolut(
-      resolveRevolutLink(window.location.search, import.meta.env.VITE_REVOLUT_DEEPLINK),
+      resolveRevolutLink(import.meta.env.VITE_REVOLUT_DEEPLINK),
       () => setRevolutFailed(true),
     );
   }, []);

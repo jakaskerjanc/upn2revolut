@@ -68,7 +68,7 @@ function DesktopView() {
   }, [sent, handOff, upload]);
 
   if (sent) {
-    const revolutLink = resolveRevolutLink(window.location.search, import.meta.env.VITE_REVOLUT_DEEPLINK);
+    const revolutLink = resolveRevolutLink(import.meta.env.VITE_REVOLUT_DEEPLINK);
     return (
       <Screen steps={STEPS} activeIndex={1}>
         <ScreenTitle>{t('desktop.payTitle')}</ScreenTitle>

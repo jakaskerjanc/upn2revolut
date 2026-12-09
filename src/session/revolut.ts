@@ -6,20 +6,18 @@ const LAUNCH_TIMEOUT_MS = 1500;
 const ALLOWED_SCHEME = /^(revolut:|https:)/i;
 
 /**
- * Resolve the deep link: `?revolut=` beats VITE_REVOLUT_DEEPLINK beats the
- * bare scheme. An override that is not a revolut: or https: URL is discarded,
- * so a crafted pairing link cannot turn this button into a javascript: sink.
+ * The build-time VITE_REVOLUT_DEEPLINK if it is a valid revolut: or https: URL,
+ * else the default. Deliberately not overridable from the page URL: the link
+ * ends up in a QR code on our page, so a crafted URL must not choose it.
  */
-export function resolveRevolutLink(search: string, envLink: string | undefined): string {
-  const override = new URLSearchParams(search).get('revolut')?.trim();
-  for (const candidate of [override, envLink?.trim()]) {
-    if (!candidate) continue;
-    if (!ALLOWED_SCHEME.test(candidate)) continue;
+export function resolveRevolutLink(envLink: string | undefined): string {
+  const candidate = envLink?.trim();
+  if (candidate && ALLOWED_SCHEME.test(candidate)) {
     try {
       new URL(candidate);
       return candidate;
     } catch {
-      continue;
+      // Malformed: fall back to the default.
     }
   }
   return DEFAULT_REVOLUT_LINK;
