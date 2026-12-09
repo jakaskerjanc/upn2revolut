@@ -3,15 +3,14 @@
 // opens Revolut's scanner, with an R in the middle so it can't be mistaken
 // for the EPC code next to it. The link never changes at runtime, so the
 // code is generated once and committed; re-run (`pnpm qr:revolut`) only if
-// DEFAULT_REVOLUT_LINK changes.
+// REVOLUT_LINK changes.
 import { writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 import { JSDOM } from 'jsdom';
 import QRCodeStyling from 'qr-code-styling';
 import sharp from 'sharp';
-
-const LINK = 'revolut://app/payments-qr-scan';
+import { REVOLUT_LINK as LINK } from '../src/session/revolut.ts';
 
 // "R" from Aeonik Pro Medium (the site's display face) as an outline, so the
 // SVG doesn't depend on a font being available wherever it is shown.

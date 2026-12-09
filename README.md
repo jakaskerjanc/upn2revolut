@@ -68,17 +68,14 @@ self-signed cert once with `pnpm certs` — `vite.config.ts` picks it up automat
 serves dev over HTTPS (the phone browser will show an untrusted-cert warning to click
 through). Re-run `pnpm certs --force` if your LAN IP changes.
 
-### Configuration
+### Revolut deep link
 
-| Variable | Default | Purpose |
-| --- | --- | --- |
-| `VITE_REVOLUT_DEEPLINK` | `revolut://app/payments-qr-scan` | Deep link the "Open Revolut" button follows |
-
-The deep link opens Revolut straight on its QR scanner. It is undocumented, so the button
+`REVOLUT_LINK` in `src/session/revolut.ts` (`revolut://app/payments-qr-scan`) opens Revolut
+straight on its QR scanner. It is undocumented, so the "Open Revolut" button
 is still best-effort: it detects whether the app actually launched and, if not, replaces the
 button with a written "open it yourself and tap the scan icon" instruction.
 
-The small launch QR on the desktop pay screen is a static image for the default link, made by
+The small launch QR on the desktop pay screen is a static image of that link, made by
 `pnpm qr:revolut` (`scripts/generate-revolut-qr.mjs`); re-run it if the link changes. A phone
 camera may not offer to open a `revolut://` link from a QR, so that step also says how to open
 the scanner by hand.
