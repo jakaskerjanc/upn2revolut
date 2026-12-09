@@ -11,7 +11,7 @@ import { currentPayment, resetPayments, useAppState } from '../session/store';
 import { useBillUpload } from '../session/useBillUpload';
 import { useT } from '../session/useT';
 import type { TranslationKey } from '../i18n';
-import revolutScannerFrame from '../assets/guide/revolut-scanner-frame.webp';
+import revolutScannerPay from '../assets/guide/revolut-scanner-pay.webp';
 
 const STEPS = ['step.bill', 'step.pay'] as const satisfies readonly TranslationKey[];
 
@@ -82,8 +82,18 @@ function DesktopView() {
                 {t('desktop.pay1')}
               </p>
               {/* Kept small and boxed off so Revolut's scanner, pointed at the
-                  big EPC code in step 3, doesn't pick this one up instead. */}
-              <QrCode value={revolutLink} size={120} label={t('desktop.revolutQrLabel')} className="w-36 p-2" />
+                  big EPC code in step 3, doesn't pick this one up instead.
+                  The R mark and caption tell the two codes apart at a glance. */}
+              <figure className="flex w-36 flex-col items-center gap-2">
+                <QrCode
+                  value={revolutLink}
+                  size={120}
+                  mark="R"
+                  label={t('desktop.revolutQrLabel')}
+                  className="w-full p-2"
+                />
+                <figcaption className="text-body-sm text-muted">{t('desktop.revolutQrCaption')}</figcaption>
+              </figure>
             </li>
             <li className="border-line flex flex-col gap-3 border-t py-4">
               <p>
@@ -91,9 +101,9 @@ function DesktopView() {
                 {t('desktop.pay2')}
               </p>
               <img
-                src={revolutScannerFrame}
+                src={revolutScannerPay}
                 alt=""
-                className="rounded-field w-52 bg-black"
+                className="rounded-field w-full bg-black"
                 loading="lazy"
               />
             </li>

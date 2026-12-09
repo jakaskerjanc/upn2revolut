@@ -25,6 +25,7 @@ export const en: Record<keyof typeof sl, string> = {
   'desktop.pay2': 'Check that Pay is selected at the top.',
   'desktop.pay3': 'Point it at the big code, check the details and pay.',
   'desktop.revolutQrLabel': 'Code that opens Revolut',
+  'desktop.revolutQrCaption': 'Opens Revolut',
   'desktop.epcQrLabel': 'EPC code for Revolut',
   'desktop.convertAnother': 'Convert another bill',
 

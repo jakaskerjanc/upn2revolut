@@ -23,6 +23,7 @@ export const sl = {
   'desktop.pay2': 'Preverite, da je na vrhu izbrano »Pay«.',
   'desktop.pay3': 'Usmerite ga v veliko kodo, preverite podatke in plačajte.',
   'desktop.revolutQrLabel': 'Koda, ki odpre Revolut',
+  'desktop.revolutQrCaption': 'Odpre Revolut',
   'desktop.epcQrLabel': 'EPC QR koda za Revolut',
   'desktop.convertAnother': 'Pretvori še eno položnico',
 
