@@ -32,7 +32,7 @@ On a computer, upload, paste, or drag in a photo, screenshot, or PDF of the bill
 need to be cropped to the QR: the app searches the whole page (the first 20 pages of a PDF)
 for the UPN code and skips any other QR codes. The EPC QR then shows on screen for Revolut on
 your phone to scan. Beside it, a small QR holding the Revolut deep link opens Revolut's scanner
-when scanned with the phone camera, and a screenshot shows the scanner screen to look for.
+when scanned with the phone camera.
 
 ## Privacy
 
