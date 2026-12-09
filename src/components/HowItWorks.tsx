@@ -1,6 +1,7 @@
 import { cn } from '../lib/cn';
 import { useT } from '../session/useT';
 import type { TranslationKey } from '../i18n';
+import { StepItem } from './StepList';
 
 const STEPS: Record<'phone' | 'desktop', Array<[TranslationKey, TranslationKey]>> = {
   phone: [
@@ -31,13 +32,12 @@ function HowItWorks({ device, className }: HowItWorksProps) {
       </h2>
       <ol className="grid gap-x-8 sm:grid-cols-3">
         {STEPS[device].map(([title, body], index) => (
-          <li key={title} className="border-line flex flex-col gap-1 border-t py-4">
-            <p className="font-medium">
-              <span className="text-faint mr-2 tabular-nums">{index + 1}</span>
-              {t(title)}
-            </p>
-            <p className="text-body-sm text-muted">{t(body)}</p>
-          </li>
+          <StepItem
+            key={title}
+            number={index + 1}
+            title={<span className="font-medium">{t(title)}</span>}
+            body={t(body)}
+          />
         ))}
       </ol>
     </section>

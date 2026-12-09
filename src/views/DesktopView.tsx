@@ -5,6 +5,8 @@ import { LocalOnlyNote } from '../components/LocalOnly';
 import { PaymentLine } from '../components/PaymentSummary';
 import { QrCode } from '../components/QrCode';
 import { Screen, ScreenTitle } from '../components/Screen';
+import { StepItem, StepList } from '../components/StepList';
+import { cn } from '../lib/cn';
 import { BILL_FILE_ACCEPT, isBillFile } from '../session/bill-file';
 import { currentPayment, resetPayments, useAppState } from '../session/store';
 import { useBillUpload } from '../session/useBillUpload';
@@ -48,6 +50,9 @@ function DesktopView() {
   const sent = currentPayment(state);
   const { busy, error, upload } = useBillUpload();
   const [handOff, setHandOff] = useState(false);
+  // Counted rather than a boolean: dragenter/dragleave also fire for every
+  // child the pointer crosses, so a flag would flicker off over the button.
+  const [dragDepth, setDragDepth] = useState(0);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   // Pasting a copied UPN QR is the fastest desktop path, so listen for an image
@@ -73,28 +78,27 @@ function DesktopView() {
         <PaymentLine payment={sent.payment} />
         <div className="flex flex-col items-center gap-10 sm:flex-row sm:items-start">
           <QrCode value={sent.epc} size={260} label={t('desktop.epcQrLabel')} className="w-72 sm:sticky sm:top-8" />
-          <ol className="flex w-full max-w-xs flex-col">
-            <li className="border-line flex flex-col gap-3 border-t py-4 first:border-t-0 first:pt-0">
-              <p>
-                <span className="text-faint mr-2 font-medium tabular-nums">1</span>
-                {t('desktop.pay1')}
-              </p>
+          <StepList className="max-w-xs">
+            <StepItem number={1} title={t('desktop.pay1')} indentChildren className="border-t-0 pt-0">
               {/* Kept small and boxed off so Revolut's scanner, pointed at the
                   big EPC code in step 2, doesn't pick this one up instead.
                   The R and the caption tell the two codes apart at a glance. */}
               <figure className="flex w-36 flex-col items-center gap-2">
                 {/* Pre-rendered by scripts/generate-revolut-qr.mjs for the default deep link. */}
                 <div className="rounded-card border-card-line w-full border bg-white p-3">
-                  <img src={revolutQr} alt={t('desktop.revolutQrLabel')} className="block h-auto w-full" />
+                  <img
+                    src={revolutQr}
+                    alt={t('desktop.revolutQrLabel')}
+                    width={240}
+                    height={240}
+                    className="block h-auto w-full"
+                  />
                 </div>
                 <figcaption className="text-body-sm text-muted">{t('desktop.revolutQrCaption')}</figcaption>
               </figure>
-            </li>
-            <li className="border-line border-t py-4">
-              <span className="text-faint mr-2 font-medium tabular-nums">2</span>
-              {t('desktop.pay2')}
-            </li>
-          </ol>
+            </StepItem>
+            <StepItem number={2} title={t('desktop.pay2')} />
+          </StepList>
         </div>
         <Button variant="outline" onClick={resetPayments}>
           {t('desktop.convertAnother')}
@@ -109,13 +113,19 @@ function DesktopView() {
     <Screen steps={STEPS} activeIndex={0}>
       <ScreenTitle hint={t('desktop.uploadInstruction')}>{t('desktop.uploadTitle')}</ScreenTitle>
       <div
+        onDragEnter={() => setDragDepth((depth) => depth + 1)}
+        onDragLeave={() => setDragDepth((depth) => Math.max(0, depth - 1))}
         onDragOver={(event) => event.preventDefault()}
         onDrop={(event) => {
           event.preventDefault();
+          setDragDepth(0);
           const file = firstBillFile(event.dataTransfer.files);
           if (file) void upload(file);
         }}
-        className="rounded-card border-line bg-surface flex w-[min(88vw,30rem)] flex-col items-center gap-4 border border-dashed p-10"
+        className={cn(
+          'rounded-card flex w-[min(88vw,30rem)] flex-col items-center gap-4 border border-dashed p-10 transition-colors duration-150',
+          dragDepth > 0 ? 'border-ink bg-surface-soft' : 'border-line bg-surface',
+        )}
       >
         <input
           ref={fileInputRef}
@@ -131,10 +141,10 @@ function DesktopView() {
         <Button size="lg" onClick={() => fileInputRef.current?.click()} disabled={busy}>
           {t('desktop.uploadButton')}
         </Button>
-        <p className="text-body-sm text-center text-muted">
+        <p aria-live="polite" className="text-body-sm text-center text-muted">
           {busy ? t('desktop.decoding') : t('desktop.uploadHint')}
         </p>
-        {error && <p className="text-body-sm text-center text-danger">{t(error)}</p>}
+        {error && <p role="alert" className="text-body-sm text-center text-danger">{t(error)}</p>}
       </div>
       <p className="text-body-md text-muted text-center">
         {t('desktop.paperBill')}{' '}

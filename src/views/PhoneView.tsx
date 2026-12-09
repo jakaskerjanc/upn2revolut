@@ -6,6 +6,7 @@ import { LocalOnlyNote } from '../components/LocalOnly';
 import { PaymentLine } from '../components/PaymentSummary';
 import { QrCode } from '../components/QrCode';
 import { Screen, ScreenTitle } from '../components/Screen';
+import { StepItem, StepList } from '../components/StepList';
 import { cn } from '../lib/cn';
 import { dataUrlToBlob, qrFileName, qrPngDataUrl } from '../core/qr-image';
 import { BILL_FILE_ACCEPT } from '../session/bill-file';
@@ -53,7 +54,7 @@ function useFilePicker(bill: BillUpload) {
 function UploadError({ bill }: { bill: BillUpload }) {
   const t = useT();
   if (!bill.error) return null;
-  return <p className="text-body-sm max-w-sm text-center text-danger">{t(bill.error)}</p>;
+  return <p role="alert" className="text-body-sm max-w-sm text-center text-danger">{t(bill.error)}</p>;
 }
 
 /** Step 1, before choosing: where is the bill? */
@@ -105,6 +106,9 @@ function CameraScreen({ onBack, bill }: { onBack: () => void; bill: BillUpload }
           </Button>
         </div>
         <UploadError bill={bill} />
+        <Button variant="soft" onClick={onBack}>
+          {t('common.back')}
+        </Button>
       </Screen>
     );
   }
@@ -199,42 +203,44 @@ function PayScreen({ onBack, onAnother }: { onBack: () => void; onAnother: () =>
     openRevolut(REVOLUT_LINK, () => setRevolutFailed(true));
   }, []);
 
-  const guide: Array<{ text: TranslationKey; image?: string }> = [
+  const guide: Array<{ text: TranslationKey; image?: { src: string; width: number; height: number } }> = [
     { text: 'phone.pay1' },
-    { text: 'phone.pay2', image: revolutScanner },
-    { text: 'phone.pay3', image: revolutGallery },
+    { text: 'phone.pay2', image: { src: revolutScanner, width: 560, height: 360 } },
+    { text: 'phone.pay3', image: { src: revolutGallery, width: 560, height: 429 } },
   ];
 
   return (
     <Screen steps={STEPS} activeIndex={2}>
       <ScreenTitle>{t('phone.payTitle')}</ScreenTitle>
-      <ol className="flex w-full max-w-sm flex-col">
+      <StepList className="max-w-sm">
         {guide.map(({ text, image }, index) => (
-          <li key={text} className="border-line flex flex-col gap-3 border-t py-4">
-            <p className="text-body-md">
-              <span className="text-faint mr-2 font-medium tabular-nums">{index + 1}</span>
-              {t(text)}
-            </p>
-            {index === 0 &&
-              (revolutFailed ? (
-                <p className="text-body-sm text-muted">{t('phone.revolutFailed')}</p>
-              ) : (
-                <Button size="lg" onClick={onOpenRevolut}>
-                  {t('phone.openRevolut')}
-                </Button>
-              ))}
+          <StepItem
+            key={text}
+            number={index + 1}
+            title={t(text)}
+            body={index === 0 && revolutFailed ? t('phone.revolutFailed') : undefined}
+          >
+            {index === 0 && !revolutFailed && (
+              <Button size="lg" onClick={onOpenRevolut}>
+                {t('phone.openRevolut')}
+              </Button>
+            )}
             {image && (
+              // Sized up front so the lazy load doesn't shove the list down.
               <img
-                src={image}
+                src={image.src}
+                width={image.width}
+                height={image.height}
                 alt=""
-                className="rounded-field w-full bg-black"
+                className="rounded-field h-auto w-full bg-black"
                 loading="lazy"
               />
             )}
-          </li>
+          </StepItem>
         ))}
-      </ol>
-      <div className="flex flex-wrap justify-center gap-3">
+      </StepList>
+      {/* Side by side while both labels fit on one line; each takes a full row once they wrap. */}
+      <div className="flex w-full max-w-sm flex-wrap gap-3 [&>*]:grow [&>*]:whitespace-nowrap">
         <Button variant="soft" onClick={onBack}>
           {t('common.back')}
         </Button>
