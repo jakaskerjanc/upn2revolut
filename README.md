@@ -31,7 +31,8 @@ On the phone:
 On a computer, upload, paste, or drag in a photo, screenshot, or PDF of the bill. It doesn't
 need to be cropped to the QR: the app searches the whole page (the first 20 pages of a PDF)
 for the UPN code and skips any other QR codes. The EPC QR then shows on screen for Revolut on
-your phone to scan. No screen shows more than one QR code.
+your phone to scan. Beside it, a small QR holding the Revolut deep link opens Revolut's scanner
+when scanned with the phone camera, and a screenshot shows the scanner screen to look for.
 
 ## Privacy
 
@@ -71,12 +72,13 @@ through). Re-run `pnpm certs --force` if your LAN IP changes.
 
 | Variable | Default | Purpose |
 | --- | --- | --- |
-| `VITE_REVOLUT_DEEPLINK` | `revolut://app/payments-qr-scan` | Deep link the "Open Revolut" button follows |
+| `VITE_REVOLUT_DEEPLINK` | `revolut://app/payments-qr-scan` | Deep link the "Open Revolut" button and the desktop launch QR follow |
 
 The deep link opens Revolut straight on its QR scanner. It is undocumented, so the button
 is still best-effort: it detects whether the app actually launched and, if not, replaces the
 button with a written "open it yourself and tap the scan icon" instruction.
-`?revolut=` on the phone URL overrides it per session.
+`?revolut=` on the page URL overrides it per session. A phone camera may not offer to open a
+`revolut://` link from a QR, so the desktop step also says how to open the scanner by hand.
 
 ## License
 

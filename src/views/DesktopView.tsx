@@ -6,10 +6,12 @@ import { PaymentLine } from '../components/PaymentSummary';
 import { QrCode } from '../components/QrCode';
 import { Screen, ScreenTitle } from '../components/Screen';
 import { BILL_FILE_ACCEPT, isBillFile } from '../session/bill-file';
+import { resolveRevolutLink } from '../session/revolut';
 import { currentPayment, resetPayments, useAppState } from '../session/store';
 import { useBillUpload } from '../session/useBillUpload';
 import { useT } from '../session/useT';
 import type { TranslationKey } from '../i18n';
+import revolutScannerFrame from '../assets/guide/revolut-scanner-frame.webp';
 
 const STEPS = ['step.bill', 'step.pay'] as const satisfies readonly TranslationKey[];
 
@@ -66,20 +68,39 @@ function DesktopView() {
   }, [sent, handOff, upload]);
 
   if (sent) {
-    const guide: TranslationKey[] = ['desktop.pay1', 'desktop.pay2', 'desktop.pay3'];
+    const revolutLink = resolveRevolutLink(window.location.search, import.meta.env.VITE_REVOLUT_DEEPLINK);
     return (
       <Screen steps={STEPS} activeIndex={1}>
         <ScreenTitle>{t('desktop.payTitle')}</ScreenTitle>
         <PaymentLine payment={sent.payment} />
-        <div className="flex flex-col items-center gap-10 sm:flex-row sm:items-center">
-          <QrCode value={sent.epc} size={260} label={t('desktop.epcQrLabel')} className="w-72" />
-          <ol className="flex max-w-xs flex-col">
-            {guide.map((key, index) => (
-              <li key={key} className="border-line border-t py-3 first:border-t-0">
-                <span className="text-faint mr-2 font-medium tabular-nums">{index + 1}</span>
-                {t(key)}
-              </li>
-            ))}
+        <div className="flex flex-col items-center gap-10 sm:flex-row sm:items-start">
+          <QrCode value={sent.epc} size={260} label={t('desktop.epcQrLabel')} className="w-72 sm:sticky sm:top-8" />
+          <ol className="flex w-full max-w-xs flex-col">
+            <li className="border-line flex flex-col gap-3 border-t py-4 first:border-t-0 first:pt-0">
+              <p>
+                <span className="text-faint mr-2 font-medium tabular-nums">1</span>
+                {t('desktop.pay1')}
+              </p>
+              {/* Kept small and boxed off so Revolut's scanner, pointed at the
+                  big EPC code in step 3, doesn't pick this one up instead. */}
+              <QrCode value={revolutLink} size={120} label={t('desktop.revolutQrLabel')} className="w-36 p-2" />
+            </li>
+            <li className="border-line flex flex-col gap-3 border-t py-4">
+              <p>
+                <span className="text-faint mr-2 font-medium tabular-nums">2</span>
+                {t('desktop.pay2')}
+              </p>
+              <img
+                src={revolutScannerFrame}
+                alt=""
+                className="rounded-field w-52 bg-black"
+                loading="lazy"
+              />
+            </li>
+            <li className="border-line border-t py-4">
+              <span className="text-faint mr-2 font-medium tabular-nums">3</span>
+              {t('desktop.pay3')}
+            </li>
           </ol>
         </div>
         <Button variant="outline" onClick={resetPayments}>

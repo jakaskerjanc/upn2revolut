@@ -21,9 +21,10 @@ export const en: Record<keyof typeof sl, string> = {
   'desktop.handoffTitle': 'Open this page on your phone',
   'desktop.handoffHint': "Point your phone's camera at this code and carry on there. The phone does the whole thing.",
   'desktop.payTitle': 'Scan this code with Revolut',
-  'desktop.pay1': 'Open Revolut on your phone.',
-  'desktop.pay2': 'Open its QR scanner.',
-  'desktop.pay3': 'Point it at this code, check the details and pay.',
+  'desktop.pay1': "Scan this small code with your phone's camera to open Revolut's scanner. Or open Revolut yourself and tap the scan icon.",
+  'desktop.pay2': 'Check that Pay is selected at the top.',
+  'desktop.pay3': 'Point it at the big code, check the details and pay.',
+  'desktop.revolutQrLabel': 'Code that opens Revolut',
   'desktop.epcQrLabel': 'EPC code for Revolut',
   'desktop.convertAnother': 'Convert another bill',
 
